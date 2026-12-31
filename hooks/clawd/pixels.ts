@@ -15,8 +15,15 @@ export const MOST_HELPERS = 5
 export const HEIGHT = 48
 export const COMPUTERS = 5
 
-export const CLAY = '#d97757'
-export const HAND = '#bf5f3e'
+// Rook, the crew's captain: CLAY is the skin and HAND the hands, under the names the rest of the drawing knows.
+export const CLAY = '#c98d63'
+export const HAND = '#a96f49'
+export const HAIR = '#8b6fd6'
+export const HAIR_DARK = '#6a50b0'
+export const COAT = '#1f6a66'
+export const TRIM = '#e8b85a'
+export const STEEL = '#c9d1d9'
+export const WRAP = '#33405c'
 export const INK = '#1f1e1d'
 export const PAPER = '#f4f1ea'
 export const LINE = '#9aa8a0'
@@ -112,9 +119,26 @@ export const stamp = (x: number, y: number, rows: readonly string[], inks: Reado
 // ---- Clawd's own pieces ----
 
 export type Look = 'open' | 'shut' | 'happy'
-export const body = (x: number, y: number, h = 16): void => r(x + paint.lean, y, 24, h, CLAY)
+export const body = (x: number, y: number, h = 16): void => {
+  const at = x + paint.lean
+  r(at, y, 24, h, CLAY)
+  // Hair swept to one side, tied in a tail.
+  r(at - 1, y - 3, 22, 4, HAIR)
+  r(at + 3, y - 5, 14, 2, HAIR)
+  r(at - 1, y + 1, 8, 2, HAIR)
+  r(at - 1, y + 3, 3, 3, HAIR)
+  r(at + 21, y - 2, 4, 3, TRIM)
+  r(at + 24, y - 4, 4, 5, HAIR)
+  r(at + 26, y + 1, 3, 4, HAIR_DARK)
+  // A long coat, open at the front.
+  const coat = Math.max(0, h - 10)
+  if (coat > 0) {
+    r(at, y + 10, 24, coat, COAT)
+    r(at + 9, y + 10, 6, coat, TRIM)
+  }
+}
 export const stub = (x: number, y: number): void => r(x + paint.lean, y - paint.shrug, 5, 4, CLAY)
-export const legs = (x: number, y: number): void => [2, 6, 16, 20].forEach(q => r(x + q, y - 1, 2, 5, CLAY))
+export const legs = (x: number, y: number): void => [2, 6, 16, 20].forEach(q => r(x + q, y - 1, 2, 5, COAT))
 export const hand = (x: number, y: number): void => r(x, y - paint.shrug, 4, 4, HAND)
 export const keys = (x: number, y: number, n: number, gap: number): void => times(n, i => r(x + i * gap, y, gap > 3 ? 2 : 1, 1, GRAY))
 export const eyes = (left: number, y: number, look: Look, gap = 12): void =>

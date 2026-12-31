@@ -1,10 +1,10 @@
 import type { Act, Cut, ScreenAct } from '../../types'
-import { callDrops, compacting, gaveOut, goesOff, goodnight, leftOn, nightcap, NOTICED, ROUND, signal, signalRest, TRY, trying } from './cases'
+import { callDrops, compacting, gaveOut, goesOff, goodnight, leftOn, NOTICED, ROUND, signal, signalRest, TRY, trying } from './cases'
 import type { LeftOn, Press } from './cases'
 import { IDLES, isIn } from './idles'
 import { attends, flying, heldPage, hisFace, holdsAt, isHolding, stage } from './mail'
 import type { Plane, Reading, Show, Staged } from './mail'
-import { BLUE, body, CLAY, clicked, ease, eyes, GOLD, GRAY, GREEN, hand, HAND, HEIGHT, HELPER_WIDTH, INK, keys, LEFT, legs, LINE, MINT, paint, PALE, PAPER, pick, put, r, RED, stamp, stub, times, WIDTH, within } from './pixels'
+import { STEEL, TRIM, WRAP, BLUE, body, CLAY, clicked, ease, eyes, GOLD, GRAY, GREEN, hand, HAND, HEIGHT, HELPER_WIDTH, INK, keys, LEFT, legs, LINE, MINT, paint, PALE, PAPER, pick, put, r, RED, stamp, stub, times, WIDTH, within } from './pixels'
 import type { Look, Part } from './pixels'
 
 export { COMPUTERS, HEIGHT, HELPER_WIDTH, MOST_HELPERS, PER_COLUMN, PER_ROW, WIDTH } from './pixels'
@@ -589,6 +589,8 @@ export type Between = {
   /** How far he is on his way out of a scene, how far his screen has gone off, and how far his nightcap and cocoa have come, from 0 to 1. */
   leaving?: number
   off?: number
+  /** Frames since his bubble burst. */
+  burst?: number | undefined
   cap?: number
   cocoa?: number
   /** The little terminal beside him, and the laptop he presses batches on. */
@@ -604,6 +606,33 @@ export type Between = {
  * `down` is how far he has slipped behind the message box, on his way to another seat.
  * `shown` is what the screen holds: how far its own work has got, or the last work, which he thinks over.
  */
+/** Two swords laid on the floor, one to each side. */
+const swords = (): void =>
+  ([[0, 1], [38, -1]] as const).forEach(([x, way]) => {
+    const hilt = way === 1 ? x : x + 16
+    r(x, 46, 22, 1, STEEL)
+    r(hilt, 45, 6, 2, WRAP)
+    r(way === 1 ? x + 6 : x + 15, 44, 1, 4, TRIM)
+  })
+const BUBBLE = '#bfe6ff'
+/** The bubble at his nose, swelling and shrinking as he breathes. */
+const bubble = (t: number, size: number): void => {
+  const n = Math.round((4 + 5 * (1 - Math.abs((t % 40) - 20) / 20)) * size)
+  if (n < 2) return
+  const [x, y] = [35, 38 - Math.floor(n / 2)]
+  r(x + 1, y, n - 2, 1, BUBBLE)
+  r(x + 1, y + n - 1, n - 2, 1, BUBBLE)
+  r(x, y + 1, 1, n - 2, BUBBLE)
+  r(x + n - 1, y + 1, 1, n - 2, BUBBLE)
+  r(x + 1, y + 1, 1, 1, PAPER)
+}
+/** The bubble bursting: drops flying out from where it was. */
+const pop = (step: number): void =>
+  ([[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1]] as const).forEach(([dx, dy]) => {
+    const far = 3 + step * 1.5
+    r(39 + dx * far, 36 + dy * far, step < 4 ? 2 : 1, step < 4 ? 2 : 1, BUBBLE)
+  })
+
 export const frame = (scene: Scene, t: number, computer: number, shown?: Shown, crew: Crew = ALONE, down = 0, idle?: Idle, isBlinking = false, between: Between = {}): Part[] => {
   paint.isBlinking = isBlinking
   paint.parts = []
@@ -695,13 +724,8 @@ export const frame = (scene: Scene, t: number, computer: number, shown?: Shown, 
     stub(35, 36)
     body(12, 28 + breath, 16 - breath)
     eyes(16, 32 + breath, 'shut', 14)
-    nightcap(28 + breath, between.cap ?? 0)
-    ;[0, 20, 40].forEach(offset => {
-      const u = (t + offset) % 60
-      const rows = u < 18 ? 3 : 4
-      // None of them was on its way before he fell asleep, and they are gone before he is up.
-      if (u < 46 && u <= t) letterZ(42 + u * 0.46, 20 - u * 0.42, u >= 18, rows - Math.min(46 - u, Math.ceil(rows * aloft)), u)
-    })
+    swords()
+    if (between.burst === undefined) bubble(t, aloft)
   } else if (scene === 'spent') goodnight(t, cap, cocoa, leaving)
   else if (scene === 'compact') compacting(between.press ?? { n: Math.floor(t / ROUND), p: t % ROUND, up: 1, sat: 1 }, batchLine, isCalled)
   else {
@@ -724,5 +748,6 @@ export const frame = (scene: Scene, t: number, computer: number, shown?: Shown, 
     within(0, 0, his + WIDTH, HEIGHT, () => planes.forEach(plane => flying(plane, plane.place ?? helpers.find(({ id }) => id === plane.to)?.place ?? 0, room)))
   }
 
+  if (between.burst !== undefined) pop(between.burst)
   return paint.parts
 }

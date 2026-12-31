@@ -1,5 +1,5 @@
-/** A picture of the project: its file, when it was made, and its own size. */
-export type Photo = { path: string; at: number; width: number; height: number }
+/** How often each tool was called this session, and how many agents were started. */
+export type Tally = { tools: Record<string, number>; agents: number }
 
 /** One stretch of the project's road map, with the hours of work it is estimated at. */
 export type Stretch = {
@@ -11,7 +11,7 @@ export type Stretch = {
 export type Roadmap = { goal: string; stretches: Stretch[] }
 
 /** The cards of the panel, by what they show. */
-export type CardId = 'limits' | 'ask' | 'agents' | 'ideas' | 'photo' | 'way'
+export type CardId = 'limits' | 'ask' | 'agents' | 'ideas' | 'session' | 'way'
 
 export type Phase = 'bereit' | 'wartet' | 'denkt' | 'schreibt' | 'tool' | 'freigabe'
 
@@ -109,6 +109,9 @@ export type Status = {
 export type Limit = { kind: string; percentUsed: number; resetsAt?: string }
 
 export type Usage = {
+  startedAt?: number | undefined
+  contextPercent?: number | undefined
+  usd?: number | undefined
   model: string
   // Absent in what an earlier version stored.
   limits?: Limit[]
@@ -165,9 +168,7 @@ declare module 'claude-code' {
       typical: Record<string, number[]>
       usage: Usage
       now: number
-      // The newest first; `leafed` names the one shown, and is empty for the newest.
-      photos: Photo[]
-      leafed: string
+      tally: Tally
       roadmap: Roadmap | null
       isWayWide: boolean
       chimes: boolean

@@ -39,6 +39,7 @@ export const LINGER = 10
 /** How long he waits at his desk after an interruption before he gets up, in tenths of a second. */
 export const PAUSE_FOR = 300
 const ASLEEP_AFTER = 3000
+const BURST = 8
 /** Tenths of a second until he first finds something to do, counted from the end of a response, and between one and the next. */
 const FIRST_IDLE = 40
 const IDLE_GAP = 400
@@ -138,6 +139,8 @@ export type Live = {
   off?: number
   cap: number
   cocoa: number
+  /** Frames since his bubble burst, while the drops still show. */
+  burst?: number
   /** The little terminal he left on: frames it has been coming up and going down, and how long it has been there. */
   leftOn?: { risen: number; ducked: number; age: number; over?: number; how: Shell }
   /** How far he is with pressing batches on the laptop, while the conversation is compacted. */
@@ -280,7 +283,10 @@ export const begin = (doing: Doing): Live => {
 
 /** Takes in what he was just told: his next scene, and who is working for him now. */
 export const hear = (live: Live, doing: Doing): void => {
-  if (live.doing.act !== doing.act) live.wanted = doing.act
+  if (live.doing.act !== doing.act) {
+    if (live.scene === 'sleep' && doing.act !== 'idle' && doing.act !== 'spent') live.burst = 0
+    live.wanted = doing.act
+  }
   live.doing = doing
   let behind = 0
   live.helpers.forEach(helper => {
@@ -491,6 +497,7 @@ const leavesIn = ({ cut }: Mini): number => (cut === undefined ? JUMP : GIVES_OU
 export const move = (live: Live, room: number, isStill: boolean): void => {
   if (live.swap === undefined) live.part += live.isTicked === true ? 0 : 1 / FRAMES_PER_TICK
   live.isTicked = false
+  if (live.burst !== undefined && ++live.burst >= BURST) delete live.burst
   live.helpers.forEach(helper => {
     if (helper.leaving !== undefined && !isWithMessage(helper)) helper.leaving += 1 / FRAMES_PER_TICK
   })
@@ -542,6 +549,7 @@ export const move = (live: Live, room: number, isStill: boolean): void => {
 const isJumping = ({ scene, since }: Live): boolean => scene === 'done' && since <= JUMP
 
 export const isMoving = (live: Live): boolean =>
+  live.burst !== undefined ||
   live.swap !== undefined ||
   live.finishing !== undefined ||
   live.cover !== undefined ||
@@ -577,6 +585,7 @@ export const betweenOf = (live: Live): Between => {
     off: off / GOES_OFF,
     cap,
     cocoa,
+    burst: live.burst,
     leftOn: terminalOf(live),
     press: live.press,
     show,

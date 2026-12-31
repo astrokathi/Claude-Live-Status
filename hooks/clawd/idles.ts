@@ -1,4 +1,4 @@
-import { BLUE, body, CLAY, ease, edge, eyes, GOLD, GRAY, GREEN, hand, HAND, INK, legs, LINE, paint, PALE, PAPER, pick, r, RED, stub, times } from './pixels'
+import { BLUE, body, CLAY, COAT, ease, edge, eyes, GOLD, GRAY, GREEN, hand, HAND, INK, legs, LINE, paint, PALE, PAPER, pick, r, RED, stub, times } from './pixels'
 import type { Look } from './pixels'
 
 /**
@@ -34,7 +34,7 @@ export const him = ({ look = 'open', ex = 0, ey = 0, left = 0, right = 0, squash
   const { into } = paint
   const at = (dx + lean) * into
   const give = Math.round(squash * into)
-  ;([2, 6, 16, 20] as const).forEach((q, i) => r(12 + dx * into + q, 43, 2, 5 - Math.round((feet[i] ?? 0) * into), CLAY))
+  ;([2, 6, 16, 20] as const).forEach((q, i) => r(12 + dx * into + q, 43, 2, 5 - Math.round((feet[i] ?? 0) * into), COAT))
   stub(8 + at, 36 - left * into + give)
   stub(35 + at, 36 - right * into + give)
   body(12 + at, 28 + give, 16 - give)

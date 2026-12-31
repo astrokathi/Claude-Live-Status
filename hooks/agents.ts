@@ -307,21 +307,28 @@ const g = (cls: string, inner: string): string => `<g class="${cls}">${inner}</g
 const screen = (inner: string): string =>
   `${r(35, 14, 14, 10, '#3a3f4a')}${r(36, 15, 12, 8, '#171a21')}${inner}${r(33, 24, 17, 1, '#8d94a3')}`
 
-// What each wears. The head's top edge is at y 11, its middle at x 22.
-const WEARS: Record<Role, string> = {
-  chef: `${r(16, 8, 12, 3, '#f2bd4b')}${r(16, 5, 2, 3, '#f2bd4b')}${r(21, 5, 2, 3, '#f2bd4b')}${r(26, 5, 2, 3, '#f2bd4b')}${r(21, 9, 2, 1, '#c8323c')}`,
-  suche: `${r(15, 8, 14, 3, '#8a6646')}${r(17, 6, 10, 2, '#a9805b')}${r(11, 10, 5, 1, '#6e4f35')}${r(28, 10, 5, 1, '#6e4f35')}${r(21, 5, 2, 1, '#6e4f35')}`,
-  code: `${r(13, 9, 18, 2, '#7d8799')}${r(10, 11, 3, 6, '#7d8799')}${r(31, 11, 3, 6, '#7d8799')}${r(10, 13, 1, 2, '#6aabf1', 'blip')}${r(33, 13, 1, 2, '#6aabf1', 'blip')}`,
-  test: `${r(12, 15, 2, 2, '#3a3f4a')}${r(30, 15, 2, 2, '#3a3f4a')}${r(20, 15, 4, 1, '#3a3f4a')}${[14, 24].map(x => `<rect x="${x - 0.5}" y="13.500" width="7" height="6" fill="#bfe6ff" fill-opacity=".45" stroke="#3a3f4a" stroke-width="1"/>`).join('')}${r(12, 21, 6, 4, '#ffffff')}${r(26, 21, 6, 4, '#ffffff')}`,
-  plan: `${r(14, 8, 16, 3, '#f2bd4b')}${r(17, 6, 10, 2, '#f2bd4b')}${r(21, 5, 2, 6, '#ffd97a')}${r(12, 10, 20, 1, '#d99c22')}`,
-  grafik: `${r(13, 8, 17, 3, '#b3364f')}${r(11, 9, 4, 2, '#b3364f')}${r(16, 7, 11, 1, '#b3364f')}${r(21, 5, 1, 2, '#b3364f')}`,
-  design: `${r(12, 20, 20, 2, '#d768ab')}${r(12, 21.5, 20, 0.5, '#a8437f')}${r(15, 22, 3, 4, '#d768ab')}${r(15, 25, 3, 1, '#a8437f')}${r(13, 9, 12, 2, '#6e4f35')}${r(15, 8, 13, 1, '#6e4f35')}${r(24, 7, 5, 2, '#6e4f35')}<path d="M31 14l3.500-7" stroke="#f2bd4b" stroke-width="1.600"/><path d="M31 14l-.7 1.500" stroke="#1f1e1d" stroke-width="1.200"/>`,
-  ton: `${r(13, 8, 18, 2, '#f2bd4b')}${r(12, 9, 2, 5, '#f2bd4b')}${r(30, 9, 2, 5, '#f2bd4b')}${r(9, 13, 4, 6, '#3a3f4a')}${r(31, 13, 4, 6, '#3a3f4a')}${r(8, 14, 1, 4, '#f2bd4b')}${r(35, 14, 1, 4, '#f2bd4b')}`,
-  text: `${r(14, 9, 16, 2, '#4a429e')}${r(11, 8, 22, 1, '#5d54c4')}${r(16, 7, 12, 1, '#5d54c4')}${g('sway', r(31, 9, 1, 4, '#f2bd4b') + r(30.5, 13, 2, 1, '#f2bd4b'))}`,
-  daten: `${r(12, 10, 20, 2, '#2f8560')}${r(9, 11, 6, 1, '#8fd0b1')}${r(14, 9, 16, 1, '#1f5f44')}`,
-  spiel: `${r(15, 8, 7, 3, '#c8323c')}${r(22, 8, 7, 3, '#6aabf1')}${r(17, 7, 10, 1, '#f2bd4b')}${r(21.5, 5, 1, 2, '#5d6470')}${g('prop', r(16, 4, 12, 1, '#8fd0b1'))}`,
-  technik: `${r(14, 8, 16, 3, '#c8323c')}${r(17, 7, 10, 1, '#c8323c')}${r(8, 10, 8, 1, '#8f2028')}${r(20, 8, 4, 2, PAPER)}`,
-  allround: `${r(21.5, 8, 1, 3, '#2f8560')}${g('sway', r(18, 6, 4, 2, '#5fcb98') + r(22, 5, 4, 2, '#2f8560'))}`,
+// The crew: each kind of agent has its own skin, hair, coat and headgear. The head's top edge is at y 11, its middle at x 22.
+type Mate = { skin: string; hair: string; coat: string; gear: string }
+const cap = (fill: string, band: string): string => r(14, 7, 16, 4, fill) + r(12, 10, 20, 1.5, band)
+const scarf = (fill: string): string => r(12, 9, 20, 3, fill) + r(8, 10, 5, 2, fill) + r(7, 12, 3, 3, fill)
+const tricorn = (fill: string): string => r(11, 8, 22, 3, fill) + r(16, 5, 12, 3, fill) + r(8, 6, 4, 3, fill) + r(32, 6, 4, 3, fill)
+const goggles = (rim: string): string => r(13, 9, 18, 1, rim) + r(15, 7, 5, 4, rim) + r(24, 7, 5, 4, rim) + r(16, 8, 3, 2, '#bfe6ff') + r(25, 8, 3, 2, '#bfe6ff')
+const crop = (hair: string): string => r(12, 9, 20, 3, hair) + r(15, 7, 13, 2, hair) + r(12, 12, 2, 4, hair)
+const CREW: Record<Role, Mate> = {
+  // Rook, the captain.
+  chef: { skin: '#c98d63', hair: '#8b6fd6', coat: '#1f6a66', gear: crop('#8b6fd6') + r(30, 9, 4, 2, '#e8b85a') + r(33, 7, 4, 8, '#8b6fd6') },
+  suche: { skin: '#f0c7a0', hair: '#c2562f', coat: '#4a6fa5', gear: crop('#c2562f') + scarf('#2e8f8a') },
+  code: { skin: '#8d5a3b', hair: '#1f1e1d', coat: '#d9822b', gear: crop('#1f1e1d') + goggles('#7d8799') },
+  test: { skin: '#e8b48c', hair: '#d9d9d9', coat: '#eef1f4', gear: crop('#d9d9d9') + r(17, 6, 10, 4, '#eef1f4') + r(21, 7, 2, 2, '#2f8560') },
+  plan: { skin: '#b57a52', hair: '#3b2a55', coat: '#6b4f9e', gear: tricorn('#3b2a55') + r(20, 6, 4, 2, '#e8b85a') },
+  design: { skin: '#f3cdb0', hair: '#e27396', coat: '#355070', gear: crop('#e27396') + r(27, 5, 5, 5, '#e27396') + r(28, 4, 3, 1, '#e8b85a') },
+  grafik: { skin: '#a96f49', hair: '#2d6a4f', coat: '#b3364f', gear: crop('#2d6a4f') + r(14, 6, 15, 3, '#b3364f') + r(20, 4, 2, 2, '#b3364f') },
+  ton: { skin: '#e8b48c', hair: '#8c5a2b', coat: '#3d405b', gear: crop('#8c5a2b') + r(13, 7, 18, 2, '#f2bd4b') + r(9, 12, 4, 6, '#f2bd4b') + r(31, 12, 4, 6, '#f2bd4b') },
+  text: { skin: '#f0c7a0', hair: '#4b4b4b', coat: '#7a5c3e', gear: cap('#7a5c3e', '#4b3621') + r(31, 3, 2, 7, '#eef1f4') },
+  daten: { skin: '#8d5a3b', hair: '#203a5c', coat: '#2f8560', gear: cap('#203a5c', '#eef1f4') },
+  spiel: { skin: '#e8b48c', hair: '#c8323c', coat: '#2b2d42', gear: crop('#c8323c') + r(20, 3, 4, 5, '#c8323c') + r(14, 17, 4, 1, '#2b2d42') },
+  technik: { skin: '#b57a52', hair: '#5d6470', coat: '#5d6470', gear: cap('#f2bd4b', '#d99c22') },
+  allround: { skin: '#f0c7a0', hair: '#6e4f35', coat: '#2472c8', gear: crop('#6e4f35') + scarf('#c8323c') },
 }
 
 // What stands beside each, its foot at y 25.
@@ -352,7 +359,11 @@ const EYES: Record<Mood, string> = {
   schläft: r(15, 17, 4, 1, INK) + r(25, 17, 4, 1, INK),
 }
 
-const NIGHTCAP = `${r(14, 8, 16, 3, '#5d54c4')}${r(18, 6, 12, 2, '#5d54c4')}${r(27, 5, 6, 2, '#5d54c4')}${r(32, 6, 3, 3, PAPER)}${r(13, 10, 18, 1, PAPER)}`
+/** Two swords on the floor, and the bubble at a sleeper's nose. */
+const SWORDS = [[1, 1], [29, -1]].map(([x = 0, way]) => r(x, 31, 18, 1, '#aeb8c2') + r(way === 1 ? x : x + 13, 30.5, 5, 2, '#33405c') + r(way === 1 ? x + 5 : x + 12, 29.5, 1, 4, '#e8b85a')).join('')
+const BUBBLE = `<circle class="nose" cx="35" cy="20" r="5" fill="#bfe6ff" fill-opacity=".55" stroke="#5aa9d6" stroke-width=".8"/>`
+// Seen once, as the work arrives.
+const BURST = `<g class="burst" stroke="#5aa9d6" stroke-width="1.200" stroke-linecap="round"><path d="M30 13v-3M36 16l3-2M37 22l3 1M33 26l2 3M24 14l-2-3"/></g>`
 
 const CONFETTI = ([[6, 4, '#f2bd4b'], [12, 2, '#74b3f2'], [31, 3, '#ec92c5'], [37, 5, '#5fcb98'], [45, 3, '#f2bd4b'], [48, 8, '#74b3f2']] as const)
   .map(([x, y, fill], i) => r(x, y, 1.5, 1.5, fill, `fall t${(i % 3) + 1}`))
@@ -371,6 +382,8 @@ const MOTION = `
 .prop{transform-box:fill-box;transform-origin:50% 50%;animation:prop .3s steps(2) infinite}
 .padl{animation:padl 1.200s ease-in-out infinite}.ball{animation:ball 1.200s linear infinite}
 .gear{transform-origin:42.500px 20.300px;animation:gear 4s linear infinite}.fall{animation:fall 1.400s linear infinite}.zz{animation:zz 3.600s linear infinite}
+.nose{transform-box:fill-box;transform-origin:0 60%;animation:nose 3.600s ease-in-out infinite}.burst{animation:burst .8s ease-out forwards}
+@keyframes nose{0%,100%{transform:scale(.4)}50%{transform:scale(1.15)}}@keyframes burst{0%{opacity:1}100%{opacity:0}}
 .off{opacity:.45}.sip{animation:sip 3.600s ease-in-out infinite}.ask{animation:hop .9s ease-in-out infinite}
 .late{animation-delay:-.6s}.t2{animation-delay:-1.100s}.t3{animation-delay:-.5s}
 @keyframes bob{50%{transform:translateY(-1px)}}@keyframes hop{50%{transform:translateY(-4px)}}@keyframes rest{50%{transform:translateY(.8px)}}
@@ -388,11 +401,12 @@ const MOTION = `
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}`
 
 /** One Clawd, dressed for the subject, as a station on the line. The same for as long as role, mood and place stay. */
-export const figureSvg = (role: Role, mood: Mood, link: Link = NO_LINK): string => {
+export const figureSvg = (role: Role, mood: Mood, link: Link = NO_LINK, isWaking = false): string => {
+  const { skin, coat, gear } = CREW[role]
   const isUp = mood === 'fertig'
   const isTapping = mood === 'arbeitet'
   const arm = (x: number, cls: string): string =>
-    isUp ? r(x, 10, 3, 5, CLAY, 'wave') : r(x, 17, 3, 4, CLAY, cls)
+    isUp ? r(x, 10, 3, 5, skin, 'wave') : r(x, 17, 3, 4, skin, cls)
   const move = { arbeitet: 'bob', denkt: 'rest', kaffee: 'rest', fragt: 'bob', fertig: 'hop', fehler: '', schläft: 'rest' }[mood]
   const extra =
     mood === 'fertig'
@@ -406,7 +420,7 @@ export const figureSvg = (role: Role, mood: Mood, link: Link = NO_LINK): string 
         : mood === 'fehler'
           ? r(31, 12, 1.5, 3, '#6aabf1', 'fall')
           : mood === 'schläft'
-            ? `<g fill="#aba4ff" font-family="monospace" font-weight="700"><text class="zz" x="36" y="13" font-size="7">z</text><text class="zz t2" x="40" y="9" font-size="5">z</text></g>`
+            ? BUBBLE
             : ''
   return svg(
     FIGURE_W,
@@ -415,10 +429,10 @@ export const figureSvg = (role: Role, mood: Mood, link: Link = NO_LINK): string 
     `<style>${MOTION}</style>${slab(FIGURE_W, ROW_H, { right: false })}${link.up ? rail(0, TILE_Y) : ''}${link.down ? rail(TILE_Y + TILE_H, ROW_H) : ''}
 <g transform="translate(${PAD} ${TILE_Y})"><rect class="a" width="${TILE_W}" height="${TILE_H}" rx="10" opacity=".14"/>
 <g transform="translate(-1.500 0) scale(1.5)"><ellipse cx="24" cy="31" rx="19" ry="1.200" fill="#000" opacity=".12"/>
-${[14, 17, 25, 28].map(x => r(x, 25, 2, 6, CLAY)).join('')}
+${[14, 17, 25, 28].map(x => r(x, 25, 2, 6, coat)).join('')}
 ${mood === 'schläft' ? '' : g(mood === 'fehler' ? 'off' : '', `<g transform="translate(0 6)">${WORKS[role]}</g>`)}
-${g(move, `${r(12, 11, 20, 14, CLAY)}${EYES[mood]}${mood === 'schläft' ? NIGHTCAP : WEARS[role]}${arm(9, isTapping ? 'tapa' : '')}${arm(32, isTapping ? 'tapb' : '')}`)}
-${extra}</g></g>`,
+${g(move, `${r(12, 11, 20, 14, skin)}${r(12, 20, 20, 5, coat)}${r(20, 20, 4, 5, '#e8b85a')}${EYES[mood]}${gear}${arm(9, isTapping ? 'tapa' : '')}${arm(32, isTapping ? 'tapb' : '')}`)}
+${mood === 'schläft' ? SWORDS : ''}${extra}${isWaking ? BURST : ''}</g></g>`,
   )
 }
 
