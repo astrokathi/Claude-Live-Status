@@ -315,8 +315,8 @@ const tricorn = (fill: string): string => r(11, 8, 22, 3, fill) + r(16, 5, 12, 3
 const goggles = (rim: string): string => r(13, 9, 18, 1, rim) + r(15, 7, 5, 4, rim) + r(24, 7, 5, 4, rim) + r(16, 8, 3, 2, '#bfe6ff') + r(25, 8, 3, 2, '#bfe6ff')
 const crop = (hair: string): string => r(12, 9, 20, 3, hair) + r(15, 7, 13, 2, hair) + r(12, 12, 2, 4, hair)
 const CREW: Record<Role, Mate> = {
-  // Rook, the captain.
-  chef: { skin: '#c98d63', hair: '#8b6fd6', coat: '#1f6a66', gear: crop('#8b6fd6') + r(30, 9, 4, 2, '#e8b85a') + r(33, 7, 4, 8, '#8b6fd6') },
+  // Bram, the old swordsman who leads.
+  chef: { skin: '#b98260', hair: '#e4e0d6', coat: '#8f3b2e', gear: r(16, 4, 12, 6, '#5a4636') + r(16, 8, 12, 1.5, '#e8b85a') + r(8, 10, 28, 2, '#5a4636') + r(12, 12, 2, 7, '#e4e0d6') + r(30, 12, 2, 7, '#e4e0d6') + r(15, 19, 14, 3, '#e4e0d6') + r(18, 22, 8, 2, '#e4e0d6') },
   suche: { skin: '#f0c7a0', hair: '#c2562f', coat: '#4a6fa5', gear: crop('#c2562f') + scarf('#2e8f8a') },
   code: { skin: '#8d5a3b', hair: '#1f1e1d', coat: '#d9822b', gear: crop('#1f1e1d') + goggles('#7d8799') },
   test: { skin: '#e8b48c', hair: '#d9d9d9', coat: '#eef1f4', gear: crop('#d9d9d9') + r(17, 6, 10, 4, '#eef1f4') + r(21, 7, 2, 2, '#2f8560') },

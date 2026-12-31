@@ -15,12 +15,12 @@ export const MOST_HELPERS = 5
 export const HEIGHT = 48
 export const COMPUTERS = 5
 
-// Rook, the crew's captain: CLAY is the skin and HAND the hands, under the names the rest of the drawing knows.
-export const CLAY = '#c98d63'
-export const HAND = '#a96f49'
-export const HAIR = '#8b6fd6'
-export const HAIR_DARK = '#6a50b0'
-export const COAT = '#1f6a66'
+// Bram, the crew's old swordsman: CLAY is the skin and HAND the hands, under the names the rest of the drawing knows.
+export const CLAY = '#b98260'
+export const HAND = '#9a6849'
+export const HAIR = '#e4e0d6'
+export const HAT = '#5a4636'
+export const COAT = '#8f3b2e'
 export const TRIM = '#e8b85a'
 export const STEEL = '#c9d1d9'
 export const WRAP = '#33405c'
@@ -122,19 +122,20 @@ export type Look = 'open' | 'shut' | 'happy'
 export const body = (x: number, y: number, h = 16): void => {
   const at = x + paint.lean
   r(at, y, 24, h, CLAY)
-  // Hair swept to one side, tied in a tail.
-  r(at - 1, y - 3, 22, 4, HAIR)
-  r(at + 3, y - 5, 14, 2, HAIR)
-  r(at - 1, y + 1, 8, 2, HAIR)
-  r(at - 1, y + 3, 3, 3, HAIR)
-  r(at + 21, y - 2, 4, 3, TRIM)
-  r(at + 24, y - 4, 4, 5, HAIR)
-  r(at + 26, y + 1, 3, 4, HAIR_DARK)
-  // A long coat, open at the front.
+  // A wide-brimmed hat.
+  r(at + 4, y - 7, 16, 6, HAT)
+  r(at + 4, y - 3, 16, 2, TRIM)
+  r(at - 4, y - 1, 32, 2, HAT)
+  // White sideburns and a full beard under the eyes.
+  r(at, y + 1, 2, 7, HAIR)
+  r(at + 22, y + 1, 2, 7, HAIR)
+  r(at + 3, y + 8, 18, 3, HAIR)
+  // A long rust-red coat, with the beard hanging over it.
   const coat = Math.max(0, h - 10)
   if (coat > 0) {
     r(at, y + 10, 24, coat, COAT)
-    r(at + 9, y + 10, 6, coat, TRIM)
+    r(at + 7, y + 10, 10, Math.min(2, coat), HAIR)
+    r(at + 10, y + 12, 4, Math.max(0, Math.min(2, coat - 2)), HAIR)
   }
 }
 export const stub = (x: number, y: number): void => r(x + paint.lean, y - paint.shrug, 5, 4, CLAY)
