@@ -307,28 +307,26 @@ const g = (cls: string, inner: string): string => `<g class="${cls}">${inner}</g
 const screen = (inner: string): string =>
   `${r(35, 14, 14, 10, '#3a3f4a')}${r(36, 15, 12, 8, '#171a21')}${inner}${r(33, 24, 17, 1, '#8d94a3')}`
 
-// The crew: each kind of agent has its own skin, hair, coat and headgear. The head's top edge is at y 11, its middle at x 22.
-type Mate = { skin: string; hair: string; coat: string; gear: string }
-const cap = (fill: string, band: string): string => r(14, 7, 16, 4, fill) + r(12, 10, 20, 1.5, band)
-const scarf = (fill: string): string => r(12, 9, 20, 3, fill) + r(8, 10, 5, 2, fill) + r(7, 12, 3, 3, fill)
-const tricorn = (fill: string): string => r(11, 8, 22, 3, fill) + r(16, 5, 12, 3, fill) + r(8, 6, 4, 3, fill) + r(32, 6, 4, 3, fill)
-const goggles = (rim: string): string => r(13, 9, 18, 1, rim) + r(15, 7, 5, 4, rim) + r(24, 7, 5, 4, rim) + r(16, 8, 3, 2, '#bfe6ff') + r(25, 8, 3, 2, '#bfe6ff')
-const crop = (hair: string): string => r(12, 9, 20, 3, hair) + r(15, 7, 13, 2, hair) + r(12, 12, 2, 4, hair)
+// The crew: astronauts, one highlight colour and one piece of gear for each kind of agent. The head's top edge is at y 11.
+type Mate = { light: string; gear: string }
+const SUIT = '#3d4354'
+const antenna = (light: string): string => r(21.5, 4, 1, 4, '#8a92a6') + r(20.5, 3, 3, 2, light)
+const swords = (light: string): string =>
+  [0, 1, 2].map(i => r(10 - i * 1.5, 12 - i * 2, 2, 2, i === 1 ? '#c9d1d9' : light) + r(32 + i * 1.5, 12 - i * 2, 2, 2, i === 1 ? '#c9d1d9' : light)).join('')
 const CREW: Record<Role, Mate> = {
-  // Bram, the old swordsman who leads.
-  chef: { skin: '#b98260', hair: '#e4e0d6', coat: '#8f3b2e', gear: r(16, 4, 12, 6, '#5a4636') + r(16, 8, 12, 1.5, '#e8b85a') + r(8, 10, 28, 2, '#5a4636') + r(12, 12, 2, 7, '#e4e0d6') + r(30, 12, 2, 7, '#e4e0d6') + r(15, 19, 14, 3, '#e4e0d6') + r(18, 22, 8, 2, '#e4e0d6') },
-  suche: { skin: '#f0c7a0', hair: '#c2562f', coat: '#4a6fa5', gear: crop('#c2562f') + scarf('#2e8f8a') },
-  code: { skin: '#8d5a3b', hair: '#1f1e1d', coat: '#d9822b', gear: crop('#1f1e1d') + goggles('#7d8799') },
-  test: { skin: '#e8b48c', hair: '#d9d9d9', coat: '#eef1f4', gear: crop('#d9d9d9') + r(17, 6, 10, 4, '#eef1f4') + r(21, 7, 2, 2, '#2f8560') },
-  plan: { skin: '#b57a52', hair: '#3b2a55', coat: '#6b4f9e', gear: tricorn('#3b2a55') + r(20, 6, 4, 2, '#e8b85a') },
-  design: { skin: '#f3cdb0', hair: '#e27396', coat: '#355070', gear: crop('#e27396') + r(27, 5, 5, 5, '#e27396') + r(28, 4, 3, 1, '#e8b85a') },
-  grafik: { skin: '#a96f49', hair: '#2d6a4f', coat: '#b3364f', gear: crop('#2d6a4f') + r(14, 6, 15, 3, '#b3364f') + r(20, 4, 2, 2, '#b3364f') },
-  ton: { skin: '#e8b48c', hair: '#8c5a2b', coat: '#3d405b', gear: crop('#8c5a2b') + r(13, 7, 18, 2, '#f2bd4b') + r(9, 12, 4, 6, '#f2bd4b') + r(31, 12, 4, 6, '#f2bd4b') },
-  text: { skin: '#f0c7a0', hair: '#4b4b4b', coat: '#7a5c3e', gear: cap('#7a5c3e', '#4b3621') + r(31, 3, 2, 7, '#eef1f4') },
-  daten: { skin: '#8d5a3b', hair: '#203a5c', coat: '#2f8560', gear: cap('#203a5c', '#eef1f4') },
-  spiel: { skin: '#e8b48c', hair: '#c8323c', coat: '#2b2d42', gear: crop('#c8323c') + r(20, 3, 4, 5, '#c8323c') + r(14, 17, 4, 1, '#2b2d42') },
-  technik: { skin: '#b57a52', hair: '#5d6470', coat: '#5d6470', gear: cap('#f2bd4b', '#d99c22') },
-  allround: { skin: '#f0c7a0', hair: '#6e4f35', coat: '#2472c8', gear: crop('#6e4f35') + scarf('#c8323c') },
+  chef: { light: '#a78bfa', gear: antenna('#a78bfa') + swords('#a78bfa') },
+  suche: { light: '#2ec4b6', gear: r(15, 3, 14, 5, '#d9b86c') + r(15, 6, 14, 1.5, '#2ec4b6') + r(8, 8, 28, 1.5, '#d9b86c') },
+  code: { light: '#fb923c', gear: antenna('#fb923c') + r(8, 13, 4, 7, '#fb923c') + r(32, 13, 4, 7, '#fb923c') },
+  test: { light: '#f87171', gear: r(17, 3, 10, 6, '#eef1f4') + r(21, 4, 2, 4, '#f87171') + r(20, 5, 4, 2, '#f87171') },
+  plan: { light: '#60a5fa', gear: r(21.5, 1, 1, 8, '#8a92a6') + r(22.5, 1, 9, 5, '#60a5fa') },
+  design: { light: '#f472b6', gear: r(20, 2, 4, 7, '#f472b6') + r(18, 4, 8, 3, '#f472b6') },
+  grafik: { light: '#a3e635', gear: r(20, 6, 4, 3, '#8a6646') + r(19, 2, 6, 4, '#a3e635') },
+  ton: { light: '#facc15', gear: r(13, 6, 18, 2, '#facc15') + r(8, 12, 4, 7, '#facc15') + r(32, 12, 4, 7, '#facc15') },
+  text: { light: '#c4b5fd', gear: antenna('#c4b5fd') + r(32, 2, 2, 9, '#eef1f4') + r(31, 3, 1, 5, '#c4b5fd') },
+  daten: { light: '#34d399', gear: [[12, -1], [31, 1]].map(([x = 0, way = 1]) => r(x, 2, 1.5, 7, '#a9805b') + r(x + way * 3, 3, 1.5, 3, '#a9805b') + r(Math.min(x, x + way * 3), 5.5, 4.5, 1.5, '#a9805b')).join('') },
+  spiel: { light: '#e879f9', gear: antenna('#e879f9') + r(12, 6, 5, 3, '#e879f9') + r(27, 6, 5, 3, '#e879f9') },
+  technik: { light: '#fbbf24', gear: r(15, 4, 14, 5, '#fbbf24') + r(12, 8, 20, 1.5, '#fbbf24') },
+  allround: { light: '#38bdf8', gear: antenna('#38bdf8') + r(33, 6, 3, 14, '#38bdf8') + r(34, 4, 2, 2, '#eef1f4') },
 }
 
 // What stands beside each, its foot at y 25.
@@ -402,11 +400,11 @@ const MOTION = `
 
 /** One Clawd, dressed for the subject, as a station on the line. The same for as long as role, mood and place stay. */
 export const figureSvg = (role: Role, mood: Mood, link: Link = NO_LINK, isWaking = false): string => {
-  const { skin, coat, gear } = CREW[role]
+  const { light, gear } = CREW[role]
   const isUp = mood === 'fertig'
   const isTapping = mood === 'arbeitet'
   const arm = (x: number, cls: string): string =>
-    isUp ? r(x, 10, 3, 5, skin, 'wave') : r(x, 17, 3, 4, skin, cls)
+    isUp ? r(x, 10, 3, 5, SUIT, 'wave') : r(x, 17, 3, 4, SUIT, cls)
   const move = { arbeitet: 'bob', denkt: 'rest', kaffee: 'rest', fragt: 'bob', fertig: 'hop', fehler: '', schläft: 'rest' }[mood]
   const extra =
     mood === 'fertig'
@@ -429,9 +427,9 @@ export const figureSvg = (role: Role, mood: Mood, link: Link = NO_LINK, isWaking
     `<style>${MOTION}</style>${slab(FIGURE_W, ROW_H, { right: false })}${link.up ? rail(0, TILE_Y) : ''}${link.down ? rail(TILE_Y + TILE_H, ROW_H) : ''}
 <g transform="translate(${PAD} ${TILE_Y})"><rect class="a" width="${TILE_W}" height="${TILE_H}" rx="10" opacity=".14"/>
 <g transform="translate(-1.500 0) scale(1.5)"><ellipse cx="24" cy="31" rx="19" ry="1.200" fill="#000" opacity=".12"/>
-${[14, 17, 25, 28].map(x => r(x, 25, 2, 6, coat)).join('')}
+${[14, 17, 25, 28].map(x => r(x, 25, 2, 6, SUIT)).join('')}
 ${mood === 'schläft' ? '' : g(mood === 'fehler' ? 'off' : '', `<g transform="translate(0 6)">${WORKS[role]}</g>`)}
-${g(move, `${r(12, 11, 20, 14, skin)}${r(12, 20, 20, 5, coat)}${r(20, 20, 4, 5, '#e8b85a')}${EYES[mood]}${gear}${arm(9, isTapping ? 'tapa' : '')}${arm(32, isTapping ? 'tapb' : '')}`)}
+${g(move, `${r(12, 11, 20, 14, SUIT)}${r(14, 9, 16, 2, SUIT)}${r(14, 12, 16, 9, '#bfe6ff')}${r(12, 21, 20, 1, light)}${r(20, 23, 4, 2, light)}${EYES[mood]}${gear}${arm(9, isTapping ? 'tapa' : '')}${arm(32, isTapping ? 'tapb' : '')}`)}
 ${mood === 'schläft' ? SWORDS : ''}${extra}${isWaking ? BURST : ''}</g></g>`,
   )
 }

@@ -15,13 +15,12 @@ export const MOST_HELPERS = 5
 export const HEIGHT = 48
 export const COMPUTERS = 5
 
-// Bram, the crew's old swordsman: CLAY is the skin and HAND the hands, under the names the rest of the drawing knows.
-export const CLAY = '#b98260'
-export const HAND = '#9a6849'
-export const HAIR = '#e4e0d6'
-export const HAT = '#5a4636'
-export const COAT = '#8f3b2e'
-export const TRIM = '#e8b85a'
+// An astronaut who carries swords. CLAY is the suit and HAND the gloves, under the names the rest of the drawing knows.
+export const CLAY = '#3d4354'
+export const HAND = '#8a92a6'
+export const VISOR = '#bfe6ff'
+export const COAT = '#3d4354'
+export const TRIM = '#a78bfa'
 export const STEEL = '#c9d1d9'
 export const WRAP = '#33405c'
 export const INK = '#1f1e1d'
@@ -121,21 +120,17 @@ export const stamp = (x: number, y: number, rows: readonly string[], inks: Reado
 export type Look = 'open' | 'shut' | 'happy'
 export const body = (x: number, y: number, h = 16): void => {
   const at = x + paint.lean
+  // A helmet: rounded on top, with an antenna and a wide visor the eyes show in.
   r(at, y, 24, h, CLAY)
-  // A wide-brimmed hat.
-  r(at + 4, y - 7, 16, 6, HAT)
-  r(at + 4, y - 3, 16, 2, TRIM)
-  r(at - 4, y - 1, 32, 2, HAT)
-  // White sideburns and a full beard under the eyes.
-  r(at, y + 1, 2, 7, HAIR)
-  r(at + 22, y + 1, 2, 7, HAIR)
-  r(at + 3, y + 8, 18, 3, HAIR)
-  // A long rust-red coat, with the beard hanging over it.
-  const coat = Math.max(0, h - 10)
-  if (coat > 0) {
-    r(at, y + 10, 24, coat, COAT)
-    r(at + 7, y + 10, 10, Math.min(2, coat), HAIR)
-    r(at + 10, y + 12, 4, Math.max(0, Math.min(2, coat - 2)), HAIR)
+  r(at + 2, y - 3, 20, 3, CLAY)
+  r(at + 11, y - 6, 2, 3, HAND)
+  r(at + 10, y - 8, 4, 2, TRIM)
+  r(at + 2, y, 20, 10, VISOR)
+  r(at + 3, y + 1, 3, 1, PAPER)
+  // Suit collar and chest light.
+  if (h > 12) {
+    r(at, y + 10, 24, 1, TRIM)
+    r(at + 10, y + 12, 4, Math.min(2, h - 12), TRIM)
   }
 }
 export const stub = (x: number, y: number): void => r(x + paint.lean, y - paint.shrug, 5, 4, CLAY)

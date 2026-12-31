@@ -3,8 +3,8 @@ Session card, a new crew of characters, and a sleeping bubble that bursts
 ## What changes
 
 - **Session card replaces the project picture carousel.** It shows the model, run time, context used, estimated cost, tool calls, agents started and the most used tools. The folder scan for pictures goes away with the carousel.
-- **New mascot.** An original pixel swordsman, Bram, with a wide-brimmed hat and white beard, replaces the figure above the prompt and leads the crew in the panel.
-- **A crew for the agents.** Each kind of agent has its own skin, hair, coat and headgear in the panel.
+- **New mascot.** An original pixel astronaut who carries two swords replaces the figure above the prompt and leads the crew in the panel.
+- **A crew for the agents.** Each kind of agent is an astronaut with its own highlight colour and piece of gear.
 - **Sleeping.** Two swords lie on the floor and a bubble swells at the sleeper's nose. It bursts when work arrives.
 
 ## Screenshots
