@@ -4,7 +4,7 @@ import type { LeftOn, Press } from './cases'
 import { IDLES, isIn } from './idles'
 import { attends, flying, heldPage, hisFace, holdsAt, isHolding, stage } from './mail'
 import type { Plane, Reading, Show, Staged } from './mail'
-import { STEEL, TRIM, WRAP, BLUE, body, CLAY, clicked, ease, eyes, GOLD, GRAY, GREEN, hand, HAND, HEIGHT, HELPER_WIDTH, INK, keys, LEFT, legs, LINE, MINT, paint, PALE, PAPER, pick, put, r, RED, stamp, stub, times, WIDTH, within } from './pixels'
+import { GLOW, SHELL, VISOR, STEEL, TRIM, WRAP, BLUE, body, CLAY, clicked, ease, eyes, GOLD, GRAY, GREEN, hand, HAND, HEIGHT, HELPER_WIDTH, INK, keys, LEFT, legs, LINE, MINT, paint, PALE, PAPER, pick, put, r, RED, stamp, stub, times, WIDTH, within } from './pixels'
 import type { Look, Part } from './pixels'
 
 export { COMPUTERS, HEIGHT, HELPER_WIDTH, MOST_HELPERS, PER_COLUMN, PER_ROW, WIDTH } from './pixels'
@@ -243,12 +243,13 @@ const SCREENS: Record<ScreenAct, Screen> = {
       r(middle - 2, top - 4, 4, 2, hat)
       r(middle - 4, top - 2, 8, 2, hat)
       r(middle - 6, top, 12, desk + 5 - top, CLAY)
+      r(middle - 5, top + 1, 10, 5, VISOR)
       if (isBlinking === true) {
-        r(middle - 4, top + 3, 2, 1, INK)
-        r(middle + 2, top + 3, 2, 1, INK)
+        r(middle - 4, top + 3, 2, 1, GLOW)
+        r(middle + 2, top + 3, 2, 1, GLOW)
       } else {
-        r(middle - 4, top + 2, 1, 2, INK)
-        r(middle + 3, top + 2, 1, 2, INK)
+        r(middle - 4, top + 2, 1, 2, GLOW)
+        r(middle + 3, top + 2, 1, 2, GLOW)
       }
       r(middle - 5, desk, 10, 5, PALE)
       r(middle - 1, desk + 2, 2, 1, CLAY)
@@ -557,16 +558,18 @@ const helperAt = (left: number, helper: Helper): void => {
   r(12, top + (isDone || holds ? 2 : 4), 2, 2, CLAY)
   r(1, top, 12, 46 - top, CLAY)
   if (!isDone) r(13, isDown ? 43 : holds ? holdsAt(reads) : 41, 2, 2, HAND)
-  r(5, top - 4, 4, 2, hat)
-  r(3, top - 2, 8, 2, hat)
+  r(3, top - 6, 8, 1, SHELL)
+  r(1, top - 5, 12, 5, SHELL)
+  r(3, top - 4, 8, 1, hat)
+  r(2, top, 11, 5, VISOR)
   if (clicked.mini?.(id) === true) return
   ;[4, 11].forEach(q => {
     if (isDone) {
-      r(q - 1, top + 3, 1, 1, INK)
-      r(q, top + 2, 1, 1, INK)
-      r(q + 1, top + 3, 1, 1, INK)
-    } else if (isBlinking === true || isNodding) r(q - 1, top + 3, 2, 1, INK)
-    else r(q, top + 2 + ey, 1, 2, INK)
+      r(q - 1, top + 3, 1, 1, GLOW)
+      r(q, top + 2, 1, 1, GLOW)
+      r(q + 1, top + 3, 1, 1, GLOW)
+    } else if (isBlinking === true || isNodding) r(q - 1, top + 3, 2, 1, GLOW)
+    else r(q, top + 2 + ey, 1, 2, GLOW)
   })
 }
 export const isScreenAct = (scene: Scene): scene is ScreenAct => Object.hasOwn(SCREENS, scene)
@@ -619,7 +622,7 @@ const BUBBLE = '#bfe6ff'
 const bubble = (t: number, size: number): void => {
   const n = Math.round((4 + 5 * (1 - Math.abs((t % 40) - 20) / 20)) * size)
   if (n < 2) return
-  const [x, y] = [35, 38 - Math.floor(n / 2)]
+  const [x, y] = [37, 37 - Math.floor(n / 2)]
   r(x + 1, y, n - 2, 1, BUBBLE)
   r(x + 1, y + n - 1, n - 2, 1, BUBBLE)
   r(x, y + 1, 1, n - 2, BUBBLE)
@@ -630,7 +633,7 @@ const bubble = (t: number, size: number): void => {
 const pop = (step: number): void =>
   ([[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1]] as const).forEach(([dx, dy]) => {
     const far = 3 + step * 1.5
-    r(39 + dx * far, 36 + dy * far, step < 4 ? 2 : 1, step < 4 ? 2 : 1, BUBBLE)
+    r(41 + dx * far, 36 + dy * far, step < 4 ? 2 : 1, step < 4 ? 2 : 1, BUBBLE)
   })
 
 export const frame = (scene: Scene, t: number, computer: number, shown?: Shown, crew: Crew = ALONE, down = 0, idle?: Idle, isBlinking = false, between: Between = {}): Part[] => {
@@ -722,7 +725,9 @@ export const frame = (scene: Scene, t: number, computer: number, shown?: Shown, 
     legs(12, 44)
     stub(8, 36)
     stub(35, 36)
+    paint.isUnarmed = true
     body(12, 28 + breath, 16 - breath)
+    paint.isUnarmed = false
     eyes(16, 32 + breath, 'shut', 14)
     swords()
     if (between.burst === undefined) bubble(t, aloft)

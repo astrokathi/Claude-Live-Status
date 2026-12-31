@@ -15,11 +15,16 @@ export const MOST_HELPERS = 5
 export const HEIGHT = 48
 export const COMPUTERS = 5
 
-// An astronaut who carries swords. CLAY is the suit and HAND the gloves, under the names the rest of the drawing knows.
-export const CLAY = '#3d4354'
-export const HAND = '#8a92a6'
-export const VISOR = '#bfe6ff'
-export const COAT = '#3d4354'
+// An astronaut. CLAY is the suit and HAND the gloves, under the names the rest of the drawing knows.
+export const CLAY = '#b9c7e6'
+export const HAND = '#5b6275'
+export const SHELL = '#e4ebfa'
+export const SHADE = '#8d9abb'
+export const EDGE = '#141a33'
+export const VISOR = '#1c1b4d'
+export const SHEEN = '#4a47a0'
+export const GLOW = '#7ef0ff'
+export const COAT = '#b9c7e6'
 export const TRIM = '#a78bfa'
 export const STEEL = '#c9d1d9'
 export const WRAP = '#33405c'
@@ -46,7 +51,7 @@ type Window = { left: number; top: number; right: number; bottom: number }
  * passing the time: 1 while he is, falling to 0 as he puts it away. `lean` is how far he leans toward his screen, off his
  * feet, and `shrug` how far his arms are up.
  */
-export const paint: { parts: Part[]; origin: number; drop: number; isBlinking: boolean; window?: Window | undefined; into: number; lean: number; shrug: number } = {
+export const paint: { parts: Part[]; origin: number; drop: number; isBlinking: boolean; window?: Window | undefined; into: number; lean: number; shrug: number; isUnarmed?: boolean } = {
   parts: [],
   origin: LEFT,
   drop: 0,
@@ -120,28 +125,65 @@ export const stamp = (x: number, y: number, rows: readonly string[], inks: Reado
 export type Look = 'open' | 'shut' | 'happy'
 export const body = (x: number, y: number, h = 16): void => {
   const at = x + paint.lean
-  // A helmet: rounded on top, with an antenna and a wide visor the eyes show in.
-  r(at, y, 24, h, CLAY)
-  r(at + 2, y - 3, 20, 3, CLAY)
-  r(at + 11, y - 6, 2, 3, HAND)
-  r(at + 10, y - 8, 4, 2, TRIM)
-  r(at + 2, y, 20, 10, VISOR)
-  r(at + 3, y + 1, 3, 1, PAPER)
-  // Suit collar and chest light.
+  // Two sword hilts over the shoulders, unless they lie on the floor.
+  if (paint.isUnarmed !== true)
+    for (let i = 0; i < 4; i++) {
+      r(at - 2 - i, y + 7 - i * 2, 2, 2, i === 2 ? STEEL : TRIM)
+      r(at + 24 + i, y + 7 - i * 2, 2, 2, i === 2 ? STEEL : TRIM)
+    }
+  // Backpack, then the suit.
+  r(at - 3, y + 8, 30, h - 9, HAND)
+  r(at, y + 9, 24, h - 9, CLAY)
+  r(at, y + 9, 2, h - 9, SHADE)
+  // Chest panel.
   if (h > 12) {
-    r(at, y + 10, 24, 1, TRIM)
-    r(at + 10, y + 12, 4, Math.min(2, h - 12), TRIM)
+    r(at + 7, y + 11, 10, h - 12, SHELL)
+    r(at + 9, y + 12, 2, 2, TRIM)
+    r(at + 13, y + 12, 2, 2, GLOW)
   }
+  // Helmet: outlined, rounded, with a pod at each ear.
+  r(at + 4, y - 11, 16, 1, EDGE)
+  r(at + 2, y - 10, 20, 1, EDGE)
+  r(at, y - 9, 24, 19, EDGE)
+  r(at - 3, y - 2, 3, 8, EDGE)
+  r(at + 24, y - 2, 3, 8, EDGE)
+  r(at - 2, y - 1, 2, 6, SHELL)
+  r(at + 24, y - 1, 2, 6, SHADE)
+  r(at + 4, y - 10, 16, 1, SHELL)
+  r(at + 2, y - 9, 20, 1, SHELL)
+  r(at + 1, y - 8, 22, 17, SHELL)
+  r(at + 20, y - 7, 3, 15, CLAY)
+  r(at + 9, y - 13, 6, 2, TRIM)
+  // The glass, where the face shows.
+  r(at + 3, y - 5, 18, 13, EDGE)
+  r(at + 4, y - 4, 16, 11, VISOR)
+  r(at + 2, y - 3, 20, 9, VISOR)
+  r(at + 5, y - 3, 5, 1, SHEEN)
+  r(at + 4, y - 2, 2, 3, SHEEN)
 }
 export const stub = (x: number, y: number): void => r(x + paint.lean, y - paint.shrug, 5, 4, CLAY)
-export const legs = (x: number, y: number): void => [2, 6, 16, 20].forEach(q => r(x + q, y - 1, 2, 5, COAT))
+export const legs = (x: number, y: number): void =>
+  [5, 14].forEach(q => {
+    r(x + q, y - 1, 5, 4, CLAY)
+    r(x + q - (q < 10 ? 1 : 0), y + 2, 6, 2, HAND)
+  })
 export const hand = (x: number, y: number): void => r(x, y - paint.shrug, 4, 4, HAND)
 export const keys = (x: number, y: number, n: number, gap: number): void => times(n, i => r(x + i * gap, y, gap > 3 ? 2 : 1, 1, GRAY))
-export const eyes = (left: number, y: number, look: Look, gap = 12): void =>
-  (clicked.him?.(left, y, gap) === true ? [] : [left, left + gap]).forEach(x => {
-    if (look === 'open' && !paint.isBlinking) return r(x, y, 2, 4, INK)
-    if (look !== 'happy') return r(x - 1, y + 2, 4, 1, INK)
-    r(x - 2, y + 2, 2, 2, INK)
-    r(x, y, 2, 2, INK)
-    r(x + 2, y + 2, 2, 2, INK)
+export const eyes = (left: number, eyeY: number, look: Look, gap = 12): void => {
+  // Raised into the middle of the glass, with a mouth beneath.
+  const y = eyeY - 3
+  if (clicked.him?.(left, y, gap) === true) return
+  const mouth = left + gap / 2 - 1
+  if (look === 'happy') {
+    r(mouth - 1, y + 5, 1, 1, GLOW)
+    r(mouth, y + 6, 4, 1, GLOW)
+    r(mouth + 4, y + 5, 1, 1, GLOW)
+  } else r(mouth, y + 6, look === 'shut' ? 2 : 4, 1, GLOW)
+  ;[left, left + gap].forEach(x => {
+    if (look === 'open' && !paint.isBlinking) return r(x, y, 2, 4, GLOW)
+    if (look !== 'happy') return r(x - 1, y + 2, 4, 1, GLOW)
+    r(x - 2, y + 2, 2, 2, GLOW)
+    r(x, y, 2, 2, GLOW)
+    r(x + 2, y + 2, 2, 2, GLOW)
   })
+}
